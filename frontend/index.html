@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoWallpaper</title>
+    <style>
+        :root {
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+        }
+
+        body {
+            background-color: #070b16;
+            background-image:
+                radial-gradient(ellipse 75% 55% at 15% 0%, rgba(29, 78, 216, 0.42), transparent 65%),
+                radial-gradient(ellipse 65% 50% at 88% 8%, rgba(14, 165, 233, 0.30), transparent 60%),
+                radial-gradient(ellipse 60% 50% at 50% 100%, rgba(79, 70, 229, 0.28), transparent 65%);
+            color: var(--text-primary);
+            padding: 20px 24px 24px;
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(85px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.48;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 320px;
+            height: 320px;
+            background: linear-gradient(135deg, #0284c7, #6366f1);
+            top: -80px;
+            right: 6%;
+        }
+
+        .orb-2 {
+            width: 260px;
+            height: 260px;
+            background: linear-gradient(135deg, #0ea5e9, #14b8a6);
+            bottom: -60px;
+            left: 5%;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatOrb {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(-20px, 18px) scale(1.06);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 99px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.45);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .liquid-glass {
+            background: linear-gradient(145deg, rgba(22, 33, 62, 0.72) 0%, rgba(12, 19, 38, 0.62) 100%);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border-radius: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.24);
+            border-left: 1px solid rgba(255, 255, 255, 0.16);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow:
+                0 14px 36px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .header-card {
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .app-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38);
+        }
+
+        .status-main h2 {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .status-sub {
+            color: var(--text-secondary);
+            font-size: 13px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(79, 70, 229, 0.28));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+            padding: 6px 15px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.25);
+            white-space: nowrap;
+        }
+
+        .controls {
+            position: relative;
+            z-index: 40;
+            padding: 14px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            background: rgba(9, 14, 28, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
+            color: var(--text-primary);
+            padding: 7px 11px;
+            border-radius: 9px;
+            outline: none;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:hover,
+        input[type="number"]:hover {
+            background: rgba(12, 19, 38, 0.88);
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            background: rgba(12, 19, 38, 0.95);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        /* 彻底隐藏浏览器原生白色数字微调箭头 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* 液态玻璃数字步进器 */
+        .glass-stepper {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(9, 14, 28, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
+            border-radius: 9px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .glass-stepper:hover {
+            background: rgba(12, 19, 38, 0.9);
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .glass-stepper:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .stepper-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 24px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .stepper-btn:hover {
+            background: rgba(56, 189, 248, 0.22);
+            color: #ffffff;
+        }
+
+        .glass-stepper input[type="number"] {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            width: 34px;
+            padding: 5px 0;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .glass-stepper input[type="number"]:focus {
+            box-shadow: none;
+        }
+
+        input[type="checkbox"] {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 5px;
+            background: rgba(9, 14, 28, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        input[type="checkbox"]:checked {
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            border-color: #7dd3fc;
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: "";
+            position: absolute;
+            left: 4.5px;
+            top: 1.5px;
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        /* 通用自定义液态玻璃下拉组件 */
+        .glass-select {
+            position: relative;
+            width: 175px;
+        }
+
+        .glass-select-trigger {
+            background: rgba(9, 14, 28, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
+            color: var(--text-primary);
+            padding: 7px 28px 7px 11px;
+            border-radius: 9px;
+            font-size: 13px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .glass-select-trigger:hover {
+            background: rgba(12, 19, 38, 0.9);
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .glass-select.open .glass-select-trigger {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .city-combobox {
+            position: relative;
+            width: 215px;
+        }
+
+        .city-combobox input {
+            width: 100%;
+            padding-right: 26px;
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 10px;
+            pointer-events: none;
+            transition: transform 0.2s ease;
+        }
+
+        .glass-select.open .select-arrow {
+            transform: translateY(-50%) rotate(180deg);
+            color: var(--accent);
+        }
+
+        .glass-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            min-width: 100%;
+            max-height: 245px;
+            overflow-y: auto;
+            background: rgba(11, 17, 34, 0.94);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-top-color: rgba(255, 255, 255, 0.32);
+            border-radius: 12px;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            padding: 5px;
+            z-index: 999;
+        }
+
+        .city-combobox .glass-dropdown-menu {
+            width: 290px;
+        }
+
+        .dropdown-item {
+            padding: 8px 11px;
+            font-size: 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #e2e8f0;
+            transition: all 0.15s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(56, 189, 248, 0.22);
+            color: #ffffff;
+        }
+
+        .dropdown-item.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(37, 99, 235, 0.3));
+            color: #7dd3fc;
+            font-weight: 500;
+        }
+
+        .city-coords {
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .dropdown-empty {
+            padding: 12px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* 定制暗色液态玻璃时间选择器 */
+        .glass-time-picker {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glass-time-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(9, 14, 28, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.25);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .glass-time-trigger:hover {
+            background: rgba(12, 19, 38, 0.9);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-time-picker.open .glass-time-trigger {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .time-clock-icon {
+            width: 14px;
+            height: 14px;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .glass-time-picker:hover .time-clock-icon,
+        .glass-time-picker.open .time-clock-icon {
+            color: var(--accent);
+        }
+
+        .glass-time-popover {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            display: flex;
+            gap: 6px;
+            background: rgba(11, 17, 34, 0.95);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-top-color: rgba(255, 255, 255, 0.34);
+            border-radius: 12px;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            padding: 6px;
+            z-index: 1000;
+        }
+
+        .time-col {
+            width: 56px;
+            max-height: 205px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .time-col-divider {
+            width: 1px;
+            background: rgba(255, 255, 255, 0.12);
+            margin: 4px 0;
+        }
+
+        .time-option {
+            padding: 6px 0;
+            text-align: center;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            border-radius: 7px;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .time-option:hover {
+            background: rgba(56, 189, 248, 0.22);
+            color: #ffffff;
+        }
+
+        .time-option.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(37, 99, 235, 0.34));
+            color: #7dd3fc;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .slot-card {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(160deg, rgba(24, 36, 68, 0.68) 0%, rgba(12, 19, 38, 0.58) 100%);
+            backdrop-filter: blur(24px) saturate(170%);
+            -webkit-backdrop-filter: blur(24px) saturate(170%);
+            border-radius: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            border-left: 1px solid rgba(255, 255, 255, 0.14);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .slot-card.picker-active {
+            z-index: 60;
+        }
+
+        .slot-card:hover {
+            transform: translateY(-2px);
+            border-top-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        .slot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .preview-box {
+            width: 100%;
+            height: 114px;
+            background: rgba(6, 10, 20, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 12px;
+            position: relative;
+        }
+
+        .preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+
+        .slot-card:hover .preview-box img {
+            transform: scale(1.03);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            border: 1px solid rgba(186, 230, 253, 0.45);
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 7px;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 2px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <div class="container">
+        <div class="header-card liquid-glass">
+            <div class="brand-group">
+                <svg class="app-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bgGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#0D1638" />
+                            <stop offset="55%" stop-color="#1D4ED8" />
+                            <stop offset="100%" stop-color="#0EA5E9" />
+                        </linearGradient>
+                        <linearGradient id="sunGrad" x1="68" y1="16" x2="68" y2="46" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FEF08A" />
+                            <stop offset="100%" stop-color="#F97316" />
+                        </linearGradient>
+                        <linearGradient id="glassPeak" x1="50" y1="44" x2="50" y2="95" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78" />
+                            <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.28" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="100" height="100" rx="22" fill="url(#bgGrad)" />
+                    <circle cx="68" cy="31" r="14" fill="url(#sunGrad)" />
+                    <path d="M0 68 C 22 48, 42 52, 60 66 C 76 78, 88 64, 100 60 L 100 100 L 0 100 Z" fill="#172554"
+                        fill-opacity="0.9" />
+                    <path d="M0 78 C 18 66, 30 70, 44 60 C 58 46, 72 46, 100 74 L 100 100 L 0 100 Z"
+                        fill="url(#glassPeak)" stroke="rgba(255,255,255,0.75)" stroke-width="1.3" />
+                    <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="21.25" stroke="rgba(255,255,255,0.4)"
+                        stroke-width="1.5" />
+                </svg>
+
+                <div class="status-main">
+                    <h2 id="cityTitle">正在加载位置与天气...</h2>
+                    <div class="status-sub">
+                        <span id="tempInfo">当前气温: --°C</span>
+                        <span id="sunInfo">日出: --:-- | 日落: --:--</span>
+                        <span id="updateTime">刷新于: --:--:--</span>
+                    </div>
+                </div>
+            </div>
+            <div class="badge" id="activeReason">初始化中</div>
+        </div>
+
+        <div class="controls liquid-glass">
+            <div class="field">
+                <label>模式</label>
+                <div class="glass-select" id="modeDropdownWrap">
+                    <div class="glass-select-trigger" id="modeTrigger">日出日落 + 天气联动</div>
+                    <span class="select-arrow">▼</span>
+                    <div class="glass-dropdown-menu hidden" id="modeMenu">
+                        <div class="dropdown-item active" data-value="auto">日出日落 + 天气联动</div>
+                        <div class="dropdown-item" data-value="custom">自定义时间表</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>地区</label>
+                <div class="city-combobox" id="cityCombobox">
+                    <input type="text" id="cityInput" placeholder="输入省/市/县级市搜索..." autocomplete="off" />
+                    <span class="select-arrow">▼</span>
+                    <div class="glass-dropdown-menu hidden" id="cityDropdown"></div>
+                </div>
+                <button id="locateBtn" class="btn btn-glass btn-sm" title="通过当前网络自动匹配城市">📍 自动定位</button>
+            </div>
+
+            <div class="field" id="intervalWrap">
+                <label>轮询(分)</label>
+                <div class="glass-stepper">
+                    <button type="button" class="stepper-btn" id="intervalDecBtn">−</button>
+                    <input type="number" id="intervalInput" min="1" max="120" value="5" />
+                    <button type="button" class="stepper-btn" id="intervalIncBtn">+</button>
+                </div>
+            </div>
+
+            <div class="field" id="weatherCheckWrap">
+                <input type="checkbox" id="weatherCheck" />
+                <label for="weatherCheck" style="cursor: pointer;">雨雪优先</label>
+            </div>
+
+            <div class="field" style="margin-left: auto;">
+                <input type="checkbox" id="autoStartCheck" />
+                <label for="autoStartCheck" style="cursor: pointer;" title="开机后自动在右下角托盘静默运行">开机自启</label>
+            </div>
+        </div>
+
+        <div id="autoGrid" class="grid"></div>
+        <div id="customGrid" class="grid hidden"></div>
+
+        <div class="footer">
+            <button id="addSlotBtn" class="btn btn-glass hidden">+ 添加时间段</button>
+            <div style="margin-left: auto; display: flex; gap: 12px;">
+                <button id="refreshBtn" class="btn btn-glass">刷新状态</button>
+                <button id="saveBtn" class="btn">保存并立即应用</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+
+</html>
